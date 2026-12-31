@@ -3,7 +3,7 @@ id = 'convalida'
 menu = 'Convalida dati'
 titolo = 'Convalida dati'
 idea = 'Definisce quali valori sono ammessi in una cella e come reagire a quelli non validi.'
-indice = [('Convalida dati','limita i valori ammessi e crea menu a tendina')]
+indice = [('Convalida dati','limita i valori ammessi e crea menu a tendina'),('Intervallo denominato','dà un nome a un elenco, da usare come origine di un menu')]
 MENU = '''<div class="menuino" aria-hidden="true"><p class="cella">In attesa<span>▾</span></p><ul><li>Pagato</li><li class="on">In attesa</li><li>Scaduto</li></ul></div>'''
 corpo = [
  p('La convalida associa a una cella una **regola di immissione**. Excel la verifica quando si conferma un valore digitato e, se la regola non è rispettata, mostra un messaggio. Serve soprattutto nei file compilati da più persone: valori scritti in modo uniforme sono la condizione perché filtri, CONTA.SE e SOMMA.SE diano risultati corretti.'),
@@ -24,11 +24,29 @@ corpo = [
   'In **Consenti** scegli **Elenco**.',
   'In **Origine** scrivi le voci separate da punto e virgola, `Pagato;In attesa;Scaduto`, oppure indica l’intervallo che le contiene.',
   'Conferma con **OK**.'), MENU),
- tabella(['Origine','Quando conviene'],
-  ['Voci scritte a mano','poche voci che non cambiano: per modificarle bisogna riaprire la regola'],
-  ['Intervallo: `=Elenchi!$A$2:$A$4`','voci condivise da più menu: si correggono una volta sola. Le voci aggiunte sotto A4 restano escluse'],
-  ['Colonna di una tabella','elenchi che crescono: se l’origine è l’intera colonna di una tabella creata con [[Ctrl]] + [[T]], le voci nuove entrano nel menu']),
- ricorda('L’intervallo di origine va scritto con riferimenti **assoluti**. Con riferimenti relativi scorre insieme alle celle convalidate, e i menu più in basso perdono le prime voci.'),
+ p('Le voci scritte a mano vanno bene se sono poche e stabili: per cambiarle bisogna riaprire la regola. Negli altri casi conviene tenerle in un **foglio di appoggio**. Se indichi l’intervallo con le coordinate, `=Elenchi!$A$2:$A$4`, usa riferimenti **assoluti**: quelli relativi scorrono insieme alle celle convalidate, e i menu più in basso perdono le prime voci.'),
+ h('Elenco su un foglio di appoggio, con un nome'),
+ p('Un **intervallo denominato** è un gruppo di celle a cui assegni un nome, valido in tutta la cartella di lavoro. Nella convalida richiami il nome al posto delle coordinate: la regola si legge meglio, e la stessa lista può servire più menu in fogli diversi.'),
+ due(foglio([['#Stato'],['!Pagato'],['!In attesa'],['!Scaduto']], barra=('ElencoStati','Pagato'), nota='Foglio **Elenchi**. Con `A2:A4` selezionato, la Casella Nome, a sinistra della barra della formula, mostra `ElencoStati`.'),
+     foglio([['#Cliente','#Stato'],['Rossi','=Pagato'],['Verdi','=Scaduto'],['Neri','=In attesa']], barra=('Origine','=ElencoStati'), nota='Foglio **Pagamenti**. Il menu in `B2:B4` prende le voci da `ElencoStati`.')),
+ passi('Collegare il menu a un intervallo denominato',
+  'In un foglio di appoggio, per esempio **Elenchi**, scrivi le voci in colonna, una per cella e senza celle vuote in mezzo.',
+  'Seleziona le voci **senza l’intestazione**, scrivi `ElencoStati` nella **Casella Nome** e premi [[Invio]]. In alternativa usa **Formule**, **Definisci nome**.',
+  'Seleziona le celle da compilare e apri **Dati**, **Convalida dati**. In **Consenti** scegli **Elenco**.',
+  'In **Origine** scrivi `=ElencoStati`, con il segno di uguale, oppure premi [[F3]] per scegliere il nome. Conferma con **OK**.'),
+ p('Un nome inizia con una lettera o con `_`, non contiene spazi e non può somigliare a un riferimento, come `A1`. Per modificarlo o eliminarlo usa **Formule**, **Gestione nomi**.'),
+ h('Che cosa si aggiorna da solo'),
+ p('Il menu legge le voci ogni volta che lo apri. Se ne **correggi** una nel foglio di appoggio, il menu mostra subito quella nuova; i valori già inseriti nelle celle, invece, non cambiano. Per le voci **aggiunte** dipende da come è definito il nome:'),
+ tabella(['Il nome si riferisce a','Voce inserita in mezzo all’elenco','Voce scritta sotto l’ultima'],
+  ['un intervallo fisso: `=Elenchi!$A$2:$A$4`','compresa, se inserisci una riga o una cella','**esclusa**: va esteso l’intervallo in Gestione nomi'],
+  ['la colonna di una tabella: `=TabStati[Stato]`','compresa','compresa: la tabella si estende da sola'],
+  ['una formula dinamica con `SCARTO`','compresa','compresa: l’intervallo è ricalcolato in base al numero di voci']),
+ passi('Un elenco che cresce da solo, con una tabella',
+  'Seleziona una cella dell’elenco e premi [[Ctrl]] + [[T]], con **Tabella con intestazioni** attivo.',
+  'In **Struttura tabella** assegna alla tabella il nome `TabStati`.',
+  'In **Formule**, **Definisci nome** scrivi il nome `ElencoStati` e, in **Riferito a**, `=TabStati[Stato]`. Se il nome esiste già, modificalo in **Gestione nomi**.',
+  'Nella convalida l’origine resta `=ElencoStati`. Il nome è necessario: scritto direttamente in **Origine**, `=TabStati[Stato]` non è accettato.'),
+ p('Senza tabella si ottiene lo stesso effetto con questa formula in **Riferito a**: `=SCARTO(Elenchi!$A$2;0;0;CONTA.VALORI(Elenchi!$A:$A)-1;1)`. Parte da A2 e prende tante righe quante sono le voci: `CONTA.VALORI` conta le celle non vuote della colonna e `-1` toglie l’intestazione. Nella colonna non ci deve essere altro.'),
  h('Personalizzato: una formula come regola'),
  p('La formula si scrive per la **cella attiva** della selezione, come nella formattazione condizionale, e il valore è accettato se il risultato è VERO. Con `=CONTA.SE($A$2:$A$100;A2)=1`, applicata ad `A2:A100`, un codice già presente nella colonna viene rifiutato: il conteggio sarebbe 2.'),
  h('Messaggi e livello di blocco'),
@@ -44,6 +62,7 @@ corpo = [
   '**Convalida:** **Consenti: Data**, maggiore o uguale a `01/01/2020`, stile **Interruzione**.'),
  p('Un testo come “da definire” viene rifiutato. Una data minima realistica esclude anche i numeri digitati per errore: 5, per Excel, sarebbe il 5 gennaio 1900.'),
  errori('**C’è un valore non valido:** la convalida agisce solo su ciò che si digita. Non controlla i dati già presenti né quelli **incollati**, e un normale incolla sostituisce anche la regola della cella. **Cerchia dati non validi** li evidenzia.',
-        '**Il menu è incompleto:** l’intervallo di origine non comprende le voci aggiunte dopo.',
+        '**Il menu è incompleto:** la voce è stata scritta sotto l’ultima cella dell’intervallo denominato. Estendilo in **Gestione nomi**, oppure collega il nome a una tabella.',
+        '**Il menu mostra solo “ElencoStati”:** in **Origine** manca il segno di uguale, e il nome viene letto come una voce.',
         '**Per eliminare la regola:** seleziona le celle, apri **Convalida dati** e premi **Cancella tutto**.'),
 ]
