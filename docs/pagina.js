@@ -12,7 +12,7 @@ addEventListener('hashchange',mostra); mostra();
 // Prova del dollaro: la formula di B2 copiata nelle celle vicine
 const pd=document.getElementById('prova-dollaro');
 if(pd){
-  const tipi=[['E1',0,0,'La colonna e la riga cambiano tutte e due.'],['$E$1',1,1,'Il riferimento è sempre E1, dovunque copi la formula.'],['E$1',0,1,'La riga resta 1, la colonna cambia verso destra.'],['$E1',1,0,'La colonna resta E, la riga cambia verso il basso.']];
+  const tipi=[['E1',0,0,'Il riferimento è relativo: cambiano la colonna e la riga.'],['$E$1',1,1,'Il riferimento è assoluto: punta sempre a E1.'],['E$1',0,1,'La riga 1 è bloccata, la colonna cambia copiando a destra.'],['$E1',1,0,'La colonna E è bloccata, la riga cambia copiando in basso.']];
   const box=pd.querySelector('.scelte'), t=pd.querySelector('table'), es=pd.querySelector('.esito');
   const disegna=k=>{
     const [n,c,r,txt]=tipi[k];
@@ -32,7 +32,7 @@ if(ps){
     if(inp.value===''){li.forEach(l=>l.className='');es.textContent='Scrivi un numero.';return}
     const v=+inp.value, i=li.findIndex(l=>!l.dataset.min||v>=+l.dataset.min);
     li.forEach((l,j)=>l.className=j===i?'si':j>i?'dopo':'');
-    es.textContent=['La prima risposta è sì: Excel si ferma subito.','La prima risposta è no, la seconda è sì.','Tutte e due le risposte sono no: resta l’ultimo risultato.'][i];
+    es.textContent=['Il primo test è VERO: Excel restituisce “Ottimo” e non valuta il secondo.','Il primo test è FALSO, il secondo è VERO.','Entrambi i test sono FALSI: Excel restituisce l’ultimo valore.'][i];
   };
   inp.addEventListener('input',calcola); calcola();
 }

@@ -21,7 +21,7 @@ def pagina(pdf=True):
 <link rel="stylesheet" href="stile.css"></head><body>
 <div class="testa"><div class="w"><a class="nome" href="#inizio">Appunti di Excel</a></div></div>
 <nav aria-label="Argomenti"><div class="w">{nav}</div></nav>
-<main><section id="inizio"><div class="w"><header class="apre"><div><h1>Che cosa ti serve ricordare?</h1><p class="idea">Scegli una funzione: trovi come si scrive, dove si trova e un esempio già risolto.</p></div>{b("Excel_appunti_completi", "Scarica tutto in PDF")}</header>
+<main><section id="inizio"><div class="w"><header class="apre"><div><h1>Che cosa ti serve ricordare?</h1><p class="idea">Scegli una funzione: trovi sintassi, posizione nel menu, esempi e casi particolari.</p></div>{b("Excel_appunti_completi", "Scarica tutto in PDF")}</header>
 <figure class="foglio indice"><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody><tr><th>1</th><td class="int">Funzione o comando</td><td class="int">A che cosa serve</td></tr>{ind}</tbody></table></figure></div></section>
 {sez}</main><footer><div class="w">Excel per Microsoft 365 in italiano. Gli argomenti delle funzioni si separano con il punto e virgola.</div></footer>
 <script src="pagina.js"></script></body></html>'''
