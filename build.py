@@ -1,17 +1,21 @@
 """Costruisce il sito degli appunti.  python3 build.py   -> docs/index.html e docs/pdf/*.pdf
 Un argomento = un file in contenuti/ (l'ordine alfabetico dei file è l'ordine del menu).
-Opzione --anteprima CARTELLA: copia senza pulsanti PDF, per la pagina di prova su claude.ai."""
+Opzione --anteprima CARTELLA: copia senza pulsanti PDF, per la pagina di prova su claude.ai.
+Opzione --solo id,id: nell'anteprima, soltanto questi argomenti."""
 import sys, importlib.util, pathlib, shutil, subprocess
 QUI = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(QUI)); sys.dont_write_bytecode = True
 from html import escape as e
 arg = []
 for f in sorted((QUI/'contenuti').glob('*.py')):
     s = importlib.util.spec_from_file_location(f.stem, f); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); arg.append(m)
+if '--solo' in sys.argv:
+    assert '--anteprima' in sys.argv, '--solo vale solo per l\'anteprima'
+    arg = [m for m in arg if m.id in sys.argv[sys.argv.index('--solo')+1].split(',')]
 
 def pagina(pdf=True):
     b = lambda nome, t: f'<a class="pdf" href="pdf/{nome}.pdf" download>{t}</a>' if pdf else ''
     nav = '<a href="#inizio">Indice</a>' + ''.join(f'<a href="#{m.id}">{e(m.menu)}</a>' for m in arg)
-    cerca = '' if pdf else '''<meta name="claude:search" content="Appunti di Excel in italiano: riferimenti assoluti con il dollaro, SE, SOMMA.SE e CONTA.SE, formattazione condizionale, convalida dati. Si sceglie un argomento dal menu e si leggono sintassi, dove si trova il comando, esempi ed errori comuni. Blu e arancione, con piccoli fogli di calcolo.">\n'''
+    cerca = '' if pdf else f'''<meta name="claude:search" content="Appunti di Excel in italiano, con animazioni disegnate a matite colorate. Argomenti: {e(', '.join(m.menu for m in arg))}. Si sceglie un argomento dal menu, si guarda l’animazione passo per passo e si leggono accanto sintassi, posizione del comando, esempi ed errori comuni.">\n'''
     righe = [(m, fn, che) for m in arg for fn, che in m.indice]
     ind = ''.join(f'<tr><th>{i}</th><td class="fn"><a href="#{m.id}">{e(fn)}</a></td><td><a href="#{m.id}" tabindex="-1">{e(che)}</a></td></tr>' for i, (m, fn, che) in enumerate(righe, 2))
     sez = ''.join(f'<section id="{m.id}" class="arg-s" data-menu="{e(m.menu)}" hidden><div class="w"><header class="apre"><div><h2>{e(m.titolo)}</h2><p class="idea">{e(m.idea)}</p></div>{b("Excel_"+m.id, "Scarica il PDF")}</header>{"".join(m.corpo)}</div></section>' for m in arg)
@@ -24,7 +28,7 @@ def pagina(pdf=True):
 <main><section id="inizio"><div class="w"><header class="apre"><div><h1>Che cosa ti serve ricordare?</h1><p class="idea">Scegli una funzione: trovi sintassi, posizione nel menu, esempi e casi particolari.</p></div>{b("Excel_appunti_completi", "Scarica tutto in PDF")}</header>
 <figure class="foglio indice"><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody><tr><th>1</th><td class="int">Funzione o comando</td><td class="int">A che cosa serve</td></tr>{ind}</tbody></table></figure></div></section>
 {sez}</main><footer><div class="w">Excel per Microsoft 365 in italiano. Gli argomenti delle funzioni si separano con il punto e virgola.</div></footer>
-<script src="pagina.js"></script></body></html>'''
+<script src="matita.js"></script><script src="scene.js"></script><script src="pagina.js"></script></body></html>'''
 
 if '--anteprima' in sys.argv:
     d = pathlib.Path(sys.argv[sys.argv.index('--anteprima')+1]); shutil.copytree(QUI/'docs', d, dirs_exist_ok=True, ignore=shutil.ignore_patterns('pdf'))
