@@ -109,12 +109,12 @@ const FSE = '=SE(B2>=60;"Superato";"Non superato")';
 scene['se-semplice'] = {
   base: base({file: 'Punteggi', fogli: ['Foglio1'], celle: {Foglio1: punti()}}), disegna: excel,
   passi: [
-    k => k.disegna(2.8).aspetta(.3).cam([20, 130, 620, 388], [20, 150, 520, 420]).clic('C2', s => { s.sel = s.nome = 'C2'; }),
-    k => k.cam([20, 0, 700, 438], [200, 0, 420, 420]).cerchia('scheda:Formule').clic('scheda:Formule', s => { s.scheda = 'Formule'; s.anelli = []; }).cerchia('b:Logiche').clic('b:Logiche', s => { s.premuto = 'Logiche'; s.anelli = []; s.menu = {da: 'Logiche', voci: ['E', 'FALSO', 'NON', 'O', 'PIÙ.SE', 'SE', 'SE.ERRORE', 'VERO']}; }).va('menu:SE', .9, .3).fa(s => { s.menu.su = 'SE'; }, .5).cerchia('menu:SE').scattaQui().clic('menu:SE', s => { s.anelli = []; s.menu = s.premuto = null; s.barra = '=SE()'; s.celle.Foglio1.C2 = '=SE()'; s.fin = {tipo: 'argomenti', titolo: 'Argomenti funzione', r: [400, 262, 474, 262], v: ['', '', ''], r1: ['VERO', '"Superato"', '"Non superato"'], on: 0}; }, 0, .3),
-    k => k.cam([250, 160, 660, 412], [390, 200, 494, 380]).va([650, 372, 0, 0]).scrivi('B2>=60', (s, t) => { s.fin.v[0] = t; s.barra = `=SE(${t})`; }, 7).aspetta(.7),
-    k => k.clic('arg1', s => { s.fin.on = 1; }, .6, .8).va([740, 420, 0, 0], .3).scrivi('"Superato"', (s, t) => { s.fin.v[1] = t; s.barra = `=SE(B2>=60;${t})`; }, 9).clic('arg2', s => { s.fin.on = 2; }, .6, .9).va([760, 450, 0, 0], .3).scrivi('"Non superato"', (s, t) => { s.fin.v[2] = t; s.barra = `=SE(B2>=60;"Superato";${t})`; }, 10).fa(s => { s.fin.on = -1; }, .3).aspetta(.6),
-    k => k.clic('ok:OK', s => { s.fin = null; s.celle.Foglio1.C2 = R('Superato'); }).cam([20, 130, 620, 388], [20, 150, 520, 420]).cerchia('barra', 1).aspetta(.8),
-    k => { k.clic('maniglia', null, .8, .5, .5); const da = copiaPen(k); [3, 4, 5].forEach((r, i) => k.fa((s, p) => { s.penna = [da[0], da[1] + RIGA * (i + p)]; if (p >= 1) { s.sel = 'C2:C' + r; s.celle.Foglio1['C' + r] = R(['Non superato', 'Superato', 'Non superato'][i]); } }, .5)); k.aspetta(.5).cerchia('testo:B4').aspetta(.8); },
+    k => k.disegna(2.8).aspetta(.3).cam([20, 130, 620, 388], [20, 150, 520, 420]).frase(1, -.6).clic('C2', s => { s.sel = s.nome = 'C2'; }),
+    k => k.cam([20, 0, 700, 438], [200, 0, 420, 420]).cerchia('scheda:Formule').clic('scheda:Formule', s => { s.scheda = 'Formule'; s.anelli = []; }).frase(1, -.3).cerchia('b:Logiche').clic('b:Logiche', s => { s.premuto = 'Logiche'; s.anelli = []; s.menu = {da: 'Logiche', voci: ['E', 'FALSO', 'NON', 'O', 'PIÙ.SE', 'SE', 'SE.ERRORE', 'VERO']}; }).frase(2, .3).va('menu:SE', .9, .3).fa(s => { s.menu.su = 'SE'; }, .5).cerchia('menu:SE').scattaQui().clic('menu:SE', s => { s.anelli = []; s.menu = s.premuto = null; s.barra = '=SE()'; s.celle.Foglio1.C2 = '=SE()'; s.fin = {tipo: 'argomenti', titolo: 'Argomenti funzione', r: [400, 262, 474, 262], v: ['', '', ''], r1: ['VERO', '"Superato"', '"Non superato"'], on: 0}; }, 0, .3),
+    k => k.cam([250, 160, 660, 412], [390, 200, 494, 380]).va([650, 372, 0, 0]).aspetta(1).scrivi('B2>=60', (s, t) => { s.fin.v[0] = t; s.barra = `=SE(${t})`; }, 5).frase(1).aspetta(.7),
+    k => k.aspetta(.6).clic('arg1', s => { s.fin.on = 1; }, .6, .8).va([740, 420, 0, 0], .3).scrivi('"Superato"', (s, t) => { s.fin.v[1] = t; s.barra = `=SE(B2>=60;${t})`; }, 9).frase(1).clic('arg2', s => { s.fin.on = 2; }, .6, .9).va([760, 450, 0, 0], .3).scrivi('"Non superato"', (s, t) => { s.fin.v[2] = t; s.barra = `=SE(B2>=60;"Superato";${t})`; }, 10).frase(2).fa(s => { s.fin.on = -1; }, .3).aspetta(.6),
+    k => k.clic('ok:OK', s => { s.fin = null; s.celle.Foglio1.C2 = R('Superato'); }).cam([20, 130, 620, 388], [20, 150, 520, 420]).frase(1, -2).cerchia('barra', 1).aspetta(.8),
+    k => { k.aspetta(.5).clic('maniglia', null, .8, .5, .5); const da = copiaPen(k); [3, 4, 5].forEach((r, i) => k.fa((s, p) => { s.penna = [da[0], da[1] + RIGA * (i + p)]; if (p >= 1) { s.sel = 'C2:C' + r; s.celle.Foglio1['C' + r] = R(['Non superato', 'Superato', 'Non superato'][i]); } }, .5)); k.frase(1, -.2).cerchia('testo:B4').aspetta(.8); },
   ],
 };
 function copiaPen(k) { return [...k.s.penna]; }
@@ -139,15 +139,15 @@ function porte(f, s) {
 }
 const rotola = (k, x, y, d = .8) => { const a = [...k.s.palla]; return k.fa((s, p) => { p = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2; s.palla = [a[0] + (x - a[0]) * p, a[1] + (y - a[1]) * p - Math.abs(Math.sin(p * 9.42)) * 9 * (1 - p)]; }, d); };
 const entra = (k, chi, num) => k.fa(s => { Object.assign(s, {chi, num, palla: [-30, 330], esiti: [], scelto: null, accesa: null, luce: null, nonval: false}); });
-const prova = (k, i, v, m) => { rotola(k, [70, 364][i], 330, .9).fa(s => { s.accesa = i; s.luce = i * 2; }, .6); k.va([[130, 424][i], 345, 0, 0], .5).fa(s => { s.esiti[i] = v ? 'VERO' : 'FALSO'; }, .8); return k; };
+const prova = (k, i, v, fr, ant) => { rotola(k, [70, 364][i], 330, .9).fa(s => { s.accesa = i; s.luce = i * 2; }, .6); k.va([[130, 424][i], 345, 0, 0], .5); if (fr != null) k.frase(fr, ant); k.fa(s => { s.esiti[i] = v ? 'VERO' : 'FALSO'; }, .8); return k; };
 const TELA = [0, 30, 960, 580];
 scene['se-annidato'] = {
   base: base({file: 'Punteggi', celle: {Foglio1: {...punti(), C1: I('Giudizio')}}, larghe: [170, 150, 170, 110, 110, 90], sel: 'C2', nome: 'C2', esiti: [], cam: {l: [20, 130, 620, 388], s: [20, 150, 520, 420]}}), disegna: porte,
   passi: [
-    k => { k.va('C2', .5, .8, .8); k.scrivi('=SE(B2>=80;"Ottimo";SE(B2>=60;"Sufficiente";"Insufficiente"))', (s, t, on) => { s.barra = t; s.celle.Foglio1.C2 = on ? t.slice(-12) : t.slice(-12); }, 18).va('barra', .6, 1.04, .9).aspetta(1); k.scattaQui(); k.fa(s => { s.celle.Foglio1.C2 = R('Ottimo'); }, .9); },
-    k => { k.fa(s => { s.dentro = 1; s.cam = {l: TELA, s: TELA}; }).disegna(2).cam(TELA, [0, 200, 420, 340], .9); entra(k, 'Anna', '82'); prova(k, 0, true); k.fa(s => { s.luce = 1; s.nonval = true; }); rotola(k, 191, 440, .5); rotola(k, 191, 497, .5).fa(s => { s.scelto = 0; s.palla = [300, 497]; }, .8); k.cerchia('esito0').aspetta(.5); },
-    k => { k.cam(TELA, [0, 200, 420, 340], .5); entra(k, 'Carla', '60'); prova(k, 0, false); k.cam(TELA, [280, 200, 420, 340], .6); rotola(k, 300, 330, .1); prova(k, 1, true); k.fa(s => { s.luce = 3; }); rotola(k, 485, 440, .5); rotola(k, 485, 497, .5).fa(s => { s.scelto = 1; s.palla = [594, 497]; }, .8); k.cerchia('esito1').aspetta(.5); },
-    k => { k.cam(TELA, [0, 200, 420, 340], .5); entra(k, 'Dario', '45'); prova(k, 0, false); k.cam(TELA, [280, 200, 420, 340], .6); rotola(k, 300, 330, .1); prova(k, 1, false); k.cam(TELA, [540, 170, 420, 340], .6).fa(s => { s.luce = 4; }); rotola(k, 660, 330, .7).fa(s => { s.scelto = 2; s.palla = [784, 405]; s.chi = ''; }, .5); k.cerchia('esito2').aspetta(.8); },
+    k => { k.va('C2', .5, .8, .8).aspetta(.8); k.scrivi('=SE(B2>=80;"Ottimo";SE(B2>=60;"Sufficiente";"Insufficiente"))', (s, t, on) => { s.barra = t; s.celle.Foglio1.C2 = on ? t.slice(-12) : t.slice(-12); }, 9).va('barra', .6, 1.04, .9).frase(2, -.3); k.scattaQui(); k.fa(s => { s.celle.Foglio1.C2 = R('Ottimo'); }, .9); },
+    k => { k.fa(s => { s.dentro = 1; s.cam = {l: TELA, s: TELA}; }).disegna(2).cam(TELA, [0, 200, 420, 340], .9); entra(k, 'Anna', '82'); prova(k, 0, true, 1, -1.9); k.frase(2, 0).fa(s => { s.luce = 1; }); rotola(k, 191, 440, .5); rotola(k, 191, 497, .5).fa(s => { s.scelto = 0; s.palla = [300, 497]; }, .8); k.cerchia('esito0').frase(2, -2.6).fa(s => { s.nonval = true; }).va([520, 262, 0, 0], .6); },
+    k => { k.cam(TELA, [0, 200, 420, 340], .5); entra(k, 'Carla', '60'); prova(k, 0, false, 1, 0); k.cam(TELA, [280, 200, 420, 340], .6); rotola(k, 300, 330, .1); prova(k, 1, true, 2, -2.4); k.frase(3, .3).fa(s => { s.luce = 3; }); rotola(k, 485, 440, .5); rotola(k, 485, 497, .5).fa(s => { s.scelto = 1; s.palla = [594, 497]; }, .8); k.cerchia('esito1').aspetta(.5); },
+    k => { k.cam(TELA, [0, 200, 420, 340], .5); entra(k, 'Dario', '45'); prova(k, 0, false, 1, -.2); k.cam(TELA, [280, 200, 420, 340], .6); rotola(k, 300, 330, .1); prova(k, 1, false, 2, -.4); k.frase(3, .2).cam(TELA, [540, 170, 420, 340], .6).fa(s => { s.luce = 4; }); rotola(k, 660, 330, .7).fa(s => { s.scelto = 2; s.palla = [784, 405]; s.chi = ''; }, .5); k.cerchia('esito2').aspetta(.8); },
   ],
 };
 
@@ -155,18 +155,18 @@ scene['se-annidato'] = {
 const clienti = () => ({A1: I('Cliente'), B1: I('Stato'), A2: 'Rossi', A3: 'Verdi', A4: 'Neri'});
 const FC = [420, 196, 440, 252], VOCI = ['Pagato', 'In attesa', 'Scaduto'];
 const trascina = (k, col, da, a) => { k.clic(col + da, s => { s.sel = s.nome = col + da; s.barra = ''; }); const p0 = [...k.s.penna]; k.fa((s, p) => { s.penna = [p0[0], p0[1] + RIGA * (a - da) * p]; s.sel = `${col}${da}:${col}${da + Math.round((a - da) * p)}`; }, .9); return k; };
-const apri = k => k.cerchia('scheda:Dati').clic('scheda:Dati', s => { s.scheda = 'Dati'; s.anelli = []; }).aspetta(.3).cerchia('b:Convalida').scattaQui().clic('b:Convalida', s => { s.anelli = []; s.fin = {tipo: 'convalida', titolo: 'Convalida dati', r: FC, consenti: 'Qualsiasi valore', origine: ''}; });
-const elenco = k => k.clic('consenti', s => { s.fin.lista = 1; s.fin.on = 'c'; }, .7, .93).va('tipo:Elenco', .8, .4).fa(s => { s.fin.su = 'Elenco'; }, .5).cerchia('tipo:Elenco').scattaQui().clic('tipo:Elenco', s => { s.anelli = []; s.fin.lista = 0; s.fin.consenti = 'Elenco'; s.fin.on = ''; }, .2, .4);
+const apri = (k, a = null, b = 1) => (a == null ? k : k.frase(a)).cerchia('scheda:Dati').clic('scheda:Dati', s => { s.scheda = 'Dati'; s.anelli = []; }).aspetta(.3).frase(b, b === 1 ? -1 : .2).cerchia('b:Convalida').scattaQui().clic('b:Convalida', s => { s.anelli = []; s.fin = {tipo: 'convalida', titolo: 'Convalida dati', r: FC, consenti: 'Qualsiasi valore', origine: ''}; });
+const elenco = (k, b = 1) => k.clic('consenti', s => { s.fin.lista = 1; s.fin.on = 'c'; }, .7, .93).frase(b, .4).va('tipo:Elenco', .8, .4).fa(s => { s.fin.su = 'Elenco'; }, .5).cerchia('tipo:Elenco').scattaQui().clic('tipo:Elenco', s => { s.anelli = []; s.fin.lista = 0; s.fin.consenti = 'Elenco'; s.fin.on = ''; }, .2, .4);
 const DIA = [[270, 90, 640, 400], [405, 170, 470, 380]], NAS = [[200, 0, 620, 388], [310, 0, 400, 400]], CEL = [[20, 140, 560, 350], [20, 160, 430, 380]];
 scene['convalida-elenco'] = {
   base: base({file: 'Pagamenti', fogli: ['Pagamenti'], celle: {Pagamenti: clienti()}}), disegna: excel,
   passi: [
-    k => trascina(k.disegna(2.8).aspetta(.3).cam(...CEL), 'B', 2, 4),
+    k => trascina(k.disegna(2.8).aspetta(.3).cam(...CEL).frase(1, -.2), 'B', 2, 4),
     k => apri(k.cam(...NAS)),
-    k => elenco(k.cam(...DIA)),
-    k => k.clic('origine', s => { s.fin.on = 'o'; }, .7, .7).va([730, 400, 0, 0], .3).scrivi('Pagato;In attesa;Scaduto', (s, t) => { s.fin.origine = t; }, 10).scattaQui().aspetta(.4).clic('ok:OK', s => { s.fin = null; s.frec = 'B2'; s.sel = s.nome = 'B2'; }),
-    k => k.cam(...CEL).clic('frec', s => { s.tendina = VOCI; }).va('voce:In attesa', .7, .6).fa(s => { s.voce = 'In attesa'; }, .5).scattaQui().clic('voce:In attesa', s => { s.tendina = s.voce = null; s.celle.Pagamenti.B2 = R('In attesa'); s.barra = 'In attesa'; }, .1, .6),
-    k => k.clic('B3', s => { s.sel = s.nome = s.frec = 'B3'; s.barra = ''; }).va([350, 330, 0, 0], .3).scrivi('pagata', (s, t) => { s.celle.Pagamenti.B3 = s.barra = t; }, 6).cam([180, 130, 660, 412], [270, 190, 440, 400], .7).fa(s => { s.fin = {tipo: 'avviso', titolo: 'Microsoft Excel', r: [290, 330, 400, 172], righe: ['Il valore non rispetta la', 'convalida dati di questa cella.']}; }, .4).va('fin', .6, .86, .7).aspetta(1.2).scattaQui().aspetta(.3).clic('ok:Annulla', s => { s.fin = null; delete s.celle.Pagamenti.B3; s.barra = ''; }),
+    k => elenco(k.cam(...DIA).aspetta(1.6)),
+    k => k.clic('origine', s => { s.fin.on = 'o'; }, .7, .7).va([730, 400, 0, 0], .3).scrivi('Pagato;In attesa;Scaduto', (s, t) => { s.fin.origine = t; }, 6).scattaQui().frase(1).clic('ok:OK', s => { s.fin = null; s.frec = 'B2'; s.sel = s.nome = 'B2'; }),
+    k => k.cam(...CEL).clic('frec', s => { s.tendina = VOCI; }).frase(1).va('voce:In attesa', .7, .6).fa(s => { s.voce = 'In attesa'; }, .5).scattaQui().clic('voce:In attesa', s => { s.tendina = s.voce = null; s.celle.Pagamenti.B2 = R('In attesa'); s.barra = 'In attesa'; }, .1, .6),
+    k => k.clic('B3', s => { s.sel = s.nome = s.frec = 'B3'; s.barra = ''; }).va([350, 330, 0, 0], .3).scrivi('pagata', (s, t) => { s.celle.Pagamenti.B3 = s.barra = t; }, 3).frase(1, 0).cam([180, 130, 660, 412], [270, 190, 440, 400], .7).fa(s => { s.fin = {tipo: 'avviso', titolo: 'Microsoft Excel', r: [290, 330, 400, 172], righe: ['Il valore non rispetta la', 'convalida dati di questa cella.']}; }, .4).va('fin', .6, .86, .7).aspetta(.6).scattaQui().frase(2).va('ok:Riprova', .6, .5, .8).frase(2, -1.9).clic('ok:Annulla', s => { s.fin = null; delete s.celle.Pagamenti.B3; s.barra = ''; }),
   ],
 };
 
@@ -174,17 +174,17 @@ scene['convalida-elenco'] = {
 scene['convalida-nome'] = {
   base: base({file: 'Pagamenti', fogli: ['Pagamenti', 'Elenchi'], celle: {Pagamenti: clienti(), Elenchi: {A1: I('Stato'), A2: 'Pagato', A3: 'In attesa', A4: 'Scaduto'}}, scheda: 'Home'}), disegna: excel,
   passi: [
-    k => trascina(k.disegna(2.4).cam([20, 200, 620, 388], [20, 190, 430, 390]).cerchia('foglio:Elenchi').clic('foglio:Elenchi', s => { s.foglio = 1; s.anelli = []; s.sel = s.nome = 'A1'; s.barra = 'Stato'; }).aspetta(.4), 'A', 2, 4),
-    k => k.cam([14, 140, 500, 312], [14, 150, 340, 300]).cerchia('nome').clic('nome', s => { s.nomeOn = 1; s.nome = ''; s.anelli = []; }).va([142, 196, 0, 0], .3).scrivi('ElencoStati', (s, t) => { s.nome = t; }, 8).aspetta(.5).fa(s => { s.nomeOn = 0; }, .2).cerchia('nome'),
-    k => { k.cam([20, 200, 620, 388], [20, 190, 430, 390]).clic('foglio:Pagamenti', s => { s.foglio = 0; s.sel = s.nome = 'A1'; s.barra = 'Cliente'; }); trascina(k, 'B', 2, 4); apri(k.cam(...NAS)); },
-    k => elenco(k.cam(...DIA)).clic('origine', s => { s.fin.on = 'o'; }, .7, .7).va([640, 400, 0, 0], .3).scrivi('=ElencoStati', (s, t) => { s.fin.origine = t; }, 8).cerchia('origine').scattaQui().aspetta(.3).clic('ok:OK', s => { s.anelli = []; s.fin = null; s.frec = s.sel = s.nome = 'B2'; }),
-    k => k.cam(...CEL).clic('frec', s => { s.tendina = VOCI; }).aspetta(1).scattaQui().clic('voce:Scaduto', s => { s.tendina = null; s.celle.Pagamenti.B2 = R('Scaduto'); s.barra = 'Scaduto'; }, .7, .6),
-    k => k.cam([20, 200, 620, 388], [20, 190, 430, 390]).clic('foglio:Elenchi', s => { s.foglio = 1; s.frec = null; s.sel = s.nome = 'A4'; s.barra = 'Scaduto'; }).va('A4', .6, .9, .8).scrivi('Insoluto', (s, t) => { s.celle.Elenchi.A4 = {t, k: 'nota'}; s.barra = t; }, 7).aspetta(.6).clic('foglio:Pagamenti', s => { s.foglio = 0; s.frec = s.sel = s.nome = 'B3'; s.barra = ''; }).clic('frec', s => { s.tendina = ['Pagato', 'In attesa', 'Insoluto']; }).cerchia('voce:Insoluto').aspetta(1).scattaQui(),
+    k => trascina(k.disegna(2.4).cam([20, 200, 620, 388], [20, 190, 430, 390]).frase(1).cerchia('foglio:Elenchi').clic('foglio:Elenchi', s => { s.foglio = 1; s.anelli = []; s.sel = s.nome = 'A1'; s.barra = 'Stato'; }).frase(2), 'A', 2, 4),
+    k => k.cam([14, 140, 500, 312], [14, 150, 340, 300]).cerchia('nome').clic('nome', s => { s.nomeOn = 1; s.nome = ''; s.anelli = []; }).va([142, 196, 0, 0], .3).scrivi('ElencoStati', (s, t) => { s.nome = t; }, 5).frase(1, -.3).fa(s => { s.nomeOn = 0; }, .2).cerchia('nome'),
+    k => { k.cam([20, 200, 620, 388], [20, 190, 430, 390]).clic('foglio:Pagamenti', s => { s.foglio = 0; s.sel = s.nome = 'A1'; s.barra = 'Cliente'; }); trascina(k.frase(1), 'B', 2, 4); apri(k.cam(...NAS), 2, 3); },
+    k => elenco(k.cam(...DIA), 0).frase(1).clic('origine', s => { s.fin.on = 'o'; }, .7, .7).va([640, 400, 0, 0], .3).scrivi('=ElencoStati', (s, t) => { s.fin.origine = t; }, 5).frase(2).cerchia('origine').scattaQui().frase(3).clic('ok:OK', s => { s.anelli = []; s.fin = null; s.frec = s.sel = s.nome = 'B2'; }),
+    k => k.cam(...CEL).clic('frec', s => { s.tendina = VOCI; }).aspetta(.8).scattaQui().frase(1, 0).clic('voce:Scaduto', s => { s.tendina = null; s.celle.Pagamenti.B2 = R('Scaduto'); s.barra = 'Scaduto'; }, .7, .6),
+    k => k.cam([20, 200, 620, 388], [20, 190, 430, 390]).clic('foglio:Elenchi', s => { s.foglio = 1; s.frec = null; s.sel = s.nome = 'A4'; s.barra = 'Scaduto'; }).va('A4', .6, .9, .8).scrivi('Insoluto', (s, t) => { s.celle.Elenchi.A4 = {t, k: 'nota'}; s.barra = t; }, 5).frase(1).clic('foglio:Pagamenti', s => { s.foglio = 0; s.frec = s.sel = s.nome = 'B3'; s.barra = ''; }).clic('frec', s => { s.tendina = ['Pagato', 'In attesa', 'Insoluto']; }).frase(2, 0).cerchia('voce:Insoluto').aspetta(1).scattaQui(),
   ],
 };
 
 const lettori = {};
-document.fonts.load('20px PatrickHand').catch(() => {}).then(() => { document.querySelectorAll('.anim').forEach(el => { lettori[el.dataset.scena] = new Matita.Lettore(el, scene[el.dataset.scena]); }); window.animazioniPronte = true; });
+document.fonts.load('20px PatrickHand').catch(() => {}).then(() => { document.querySelectorAll('.anim').forEach(el => { lettori[el.dataset.scena] = new Matita.Lettore(el, scene[el.dataset.scena], typeof TEMPI === 'undefined' ? null : TEMPI[el.dataset.scena]); }); Matita.Suono.prepara(); window.animazioniPronte = true; });
 // Nella stampa l'animazione diventa una striscia di fotogrammi
 window.fotogrammi = () => { for (const k in lettori) { const el = lettori[k].el, o = el.querySelector('.striscia'); if (o.children.length) continue; lettori[k].fotogrammi().forEach((src, i) => { const fg = document.createElement('figure'), im = new Image(), c = document.createElement('figcaption'); im.src = src; im.alt = ''; const li = lettori[k].li[i]; c.innerHTML = `<b>${i + 1}. ${li.querySelector('button').innerHTML}</b> ${li.querySelector('p').innerHTML}`; fg.append(im, c); o.append(fg); }); } };
 addEventListener('beforeprint', window.fotogrammi);

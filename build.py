@@ -15,7 +15,7 @@ if '--solo' in sys.argv:
 def pagina(pdf=True):
     b = lambda nome, t: f'<a class="pdf" href="pdf/{nome}.pdf" download>{t}</a>' if pdf else ''
     nav = '<a href="#inizio">Indice</a>' + ''.join(f'<a href="#{m.id}">{e(m.menu)}</a>' for m in arg)
-    cerca = '' if pdf else f'''<meta name="claude:search" content="Appunti di Excel in italiano, con animazioni disegnate a matite colorate. Argomenti: {e(', '.join(m.menu for m in arg))}. Si sceglie un argomento dal menu, si guarda l’animazione passo per passo e si leggono accanto sintassi, posizione del comando, esempi ed errori comuni.">\n'''
+    cerca = '' if pdf else f'''<meta name="claude:search" content="Appunti di Excel in italiano, con animazioni disegnate a matite colorate. Argomenti: {e(', '.join(m.menu for m in arg))}. Si sceglie un argomento dal menu, si guarda l’animazione narrata da una voce, con un leggero sottofondo musicale, e si leggono accanto sintassi, posizione del comando, esempi ed errori comuni.">\n'''
     righe = [(m, fn, che) for m in arg for fn, che in m.indice]
     ind = ''.join(f'<tr><th>{i}</th><td class="fn"><a href="#{m.id}">{e(fn)}</a></td><td><a href="#{m.id}" tabindex="-1">{e(che)}</a></td></tr>' for i, (m, fn, che) in enumerate(righe, 2))
     sez = ''.join(f'<section id="{m.id}" class="arg-s" data-menu="{e(m.menu)}" hidden><div class="w"><header class="apre"><div><h2>{e(m.titolo)}</h2><p class="idea">{e(m.idea)}</p></div>{b("Excel_"+m.id, "Scarica il PDF")}</header>{"".join(m.corpo)}</div></section>' for m in arg)
@@ -27,8 +27,8 @@ def pagina(pdf=True):
 <nav aria-label="Argomenti"><div class="w">{nav}</div></nav>
 <main><section id="inizio"><div class="w"><header class="apre"><div><h1>Che cosa ti serve ricordare?</h1><p class="idea">Scegli una funzione: trovi sintassi, posizione nel menu, esempi e casi particolari.</p></div>{b("Excel_appunti_completi", "Scarica tutto in PDF")}</header>
 <figure class="foglio indice"><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody><tr><th>1</th><td class="int">Funzione o comando</td><td class="int">A che cosa serve</td></tr>{ind}</tbody></table></figure></div></section>
-{sez}</main><footer><div class="w">Excel per Microsoft 365 in italiano. Gli argomenti delle funzioni si separano con il punto e virgola.</div></footer>
-<script src="matita.js"></script><script src="scene.js"></script><script src="pagina.js"></script></body></html>'''
+{sez}</main><footer><div class="w">Excel per Microsoft 365 in italiano. Gli argomenti delle funzioni si separano con il punto e virgola. La voce delle animazioni è generata dal computer.</div></footer>
+<script src="audio/tempi.js"></script><script src="matita.js"></script><script src="scene.js"></script><script src="pagina.js"></script></body></html>'''
 
 if '--anteprima' in sys.argv:
     d = pathlib.Path(sys.argv[sys.argv.index('--anteprima')+1]); shutil.copytree(QUI/'docs', d, dirs_exist_ok=True, ignore=shutil.ignore_patterns('pdf'))

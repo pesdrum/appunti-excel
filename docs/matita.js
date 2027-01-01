@@ -82,16 +82,19 @@ class Foglio {
   }
 }
 
+const ATTACCO = .35; // la voce parte poco dopo l'inizio del passo
 const dolce = p => p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2, tra = (a, b, p) => a + (b - a) * p;
 const copia = o => JSON.parse(JSON.stringify(o));
 
 // Il copione: le azioni che una scena può usare. I bersagli sono i nomi registrati dal disegno in foglio.pos
 class Copione {
-  constructor(scena, foglio, passi) { this.scena = scena; this.f = foglio; this.az = []; this.t = 0; this.s = copia(scena.base); this.inizi = []; this.foto = []; scena.passi.forEach((fn, i) => { const t0 = this.t; this.inizi.push(t0); this.scatto = null; this.agg(0, s => { s.anelli = []; }); fn(this); this.aspetta(Math.max(1.3, 2 + (passi[i] || 0) * .052 - (this.t - t0))); this.foto.push(this.scatto ?? this.t - .05); }); }
+  constructor(scena, foglio, passi, voce) { this.scena = scena; this.f = foglio; this.az = []; this.t = 0; this.s = copia(scena.base); this.inizi = []; this.foto = []; scena.passi.forEach((fn, i) => { const t0 = this.t; this.inizi.push(t0); this.v = voce && voce[i]; this.scatto = null; this.agg(0, s => { s.anelli = []; }); fn(this); this.gesti = (this.gesti || []).concat(this.t - t0); this.aspetta(this.v ? Math.max(.8, ATTACCO + this.v.d + .9 - (this.t - t0)) : Math.max(1.3, 2 + (passi[i] || 0) * .052 - (this.t - t0))); this.foto.push(this.scatto ?? this.t - .05); }); }
   agg(d, fn) { this.az.push({t: this.t, d, fn}); fn(this.s, 1); this.t += d; return this; }
   dove(b) { if (Array.isArray(b)) return b; this.f.pos = {}; this.f.inizia(Infinity, 0); this.scena.disegna(this.f, this.s); const p = this.f.pos[b]; if (!p) throw Error('Bersaglio assente: ' + b); return p; }
   fa(fn, d = 0) { return this.agg(d, fn); }
   aspetta(d) { return this.agg(d, () => {}); }
+  // aspetta che la voce cominci la frase n (da 0) di questo passo; anticipo: secondi prima
+  frase(n, anticipo = .2) { const d = this.v ? this.inizi.at(-1) + ATTACCO + this.v.f[n] - anticipo - this.t : 0; return d > 0 ? this.aspetta(d) : this; }
   cam(largo, stretto, d = .9) { const da = copia(this.s.cam); return this.agg(d, (s, p) => { p = dolce(p); s.cam = {l: largo.map((v, i) => tra(da.l[i], v, p)), s: (stretto || largo).map((v, i) => tra(da.s[i], v, p))}; }); }
   va(b, d = .75, ax = .5, ay = .6) { const q = this.dove(b), x = q[0] + q[2] * ax, y = q[1] + q[3] * ay, [x0, y0] = this.s.penna; return this.agg(d, (s, p) => { const e = dolce(p); s.penna = [tra(x0, x, e), tra(y0, y, e) - Math.sin(Math.PI * e) * Math.min(26, Math.abs(x - x0) * .12)]; }); }
   clic(b, fn, d, ax, ay) { this.va(b, d, ax, ay); this.agg(.32, (s, p) => { s.scatto = p; }); this.agg(0, s => { s.scatto = 0; }); return fn ? this.agg(.25, fn) : this; }
@@ -102,23 +105,56 @@ class Copione {
   scattaQui() { this.scatto = this.t; return this; }
 }
 
+// Un solo altoparlante per la pagina: voce e musica. Riusare gli stessi due elementi serve a iPhone e iPad.
+const Suono = {
+  voce: new Audio(), musica: new Audio(), file: '', attivo: {voce: true, musica: true},
+  prepara() { try { Object.assign(this.attivo, JSON.parse(localStorage.getItem('appunti-audio') || '{}')); } catch {} this.musica.preload = this.voce.preload = 'none'; this.musica.loop = true; this.musica.src = 'audio/sottofondo.mp3'; this.applica(); },
+  applica() { this.voce.muted = !this.attivo.voce; this.musica.muted = !this.attivo.musica; document.querySelectorAll('.anim [data-suono]').forEach(b => b.setAttribute('aria-pressed', this.attivo[b.dataset.suono])); },
+  cambia(q) { this.attivo[q] = !this.attivo[q]; this.applica(); try { localStorage.setItem('appunti-audio', JSON.stringify(this.attivo)); } catch {} },
+  suona(a) { const p = a.play(); if (p) p.catch(() => {}); },
+  // I brani si tengono in memoria: così si può ripartire da qualsiasi punto anche se il server non lo consente
+  pronti: {},
+  carica(f) { if (f in this.pronti) return; this.pronti[f] = ''; fetch(f).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { this.pronti[f] = URL.createObjectURL(b); }).catch(() => { this.pronti[f] = f; }); },
+  zitto() { this.voce.pause(); this.musica.pause(); },
+};
+
 class Lettore {
-  constructor(el, scena) {
-    this.el = el; this.cv = el.querySelector('canvas'); this.li = [...el.querySelectorAll('.copione li')]; this.g = this.cv.getContext('2d'); this.f = new Foglio(this.g); this.scena = scena;
-    this.cop = new Copione(scena, this.f, this.li.map(l => l.textContent.length)); this.fine = this.cop.t; this.t = 0; this.va = false; this.visto = false;
+  constructor(el, scena, voce) {
+    this.el = el; this.nome = el.dataset.scena; this.tempi = voce; this.cv = el.querySelector('canvas'); this.li = [...el.querySelectorAll('.copione li')]; this.g = this.cv.getContext('2d'); this.f = new Foglio(this.g); this.scena = scena;
+    if (voce && voce.length !== this.li.length) throw Error('Voce e passi non coincidono: ' + this.nome);
+    this.cop = new Copione(scena, this.f, this.li.map(l => l.textContent.length), voce); this.fine = this.cop.t; this.t = 0; this.va = false; this.visto = false;
     const q = s => el.querySelector(s); this.bp = q('.vai'); this.dida = q('.dida'); this.barra = q('.avanz'); this.copertina = q('.copertina');
     this.bp.onclick = this.copertina.onclick = () => this.va ? this.ferma() : this.parti();
     q('.prec').onclick = () => this.passo(this.quale() - (this.t - this.cop.inizi[this.quale()] > 1.5 ? 0 : 1)); q('.succ').onclick = () => this.passo(this.quale() + 1);
     this.li.forEach((l, i) => l.querySelector('button').onclick = () => this.passo(i));
-    this.barra.oninput = () => { this.visto = true; this.t = this.barra.value / 1000 * this.fine; this.quadro(); };
+    el.querySelectorAll('[data-suono]').forEach(b => b.onclick = () => Suono.cambia(b.dataset.suono));
+    this.barra.oninput = () => { this.visto = true; this.t = this.barra.value / 1000 * this.fine; this.salta = true; this.quadro(); };
     new ResizeObserver(() => this.misura()).observe(this.cv); new IntersectionObserver(v => { if (!v[0].isIntersecting) this.ferma(); }).observe(this.cv);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.ferma(); });
     this.barra.value = 0; this.misura();
+  }
+  // Tiene insieme voce e disegno: mentre la voce parla, è lei a dare il tempo. Restituisce false se deve ancora caricarsi.
+  audio() {
+    if (!this.tempi) return true;
+    const i = this.quale(), v = Suono.voce, file = `audio/${this.nome}-${i + 1}.mp3`, q = this.t - this.cop.inizi[i] - ATTACCO;
+    Suono.carica(file); if (this.tempi[i + 1]) Suono.carica(`audio/${this.nome}-${i + 2}.mp3`);
+    const src = Suono.pronti[file] || file;
+    if (Suono.file !== file || (this.salta && Suono.src !== src)) { v.pause(); v.src = src; Suono.file = file; Suono.src = src; this.salta = true; this.attesa = 0; }
+    if (q < 0 || q >= this.tempi[i].d) { if (q < 0 && v.readyState < 2 && !this.attesa) { v.preload = 'auto'; v.load(); this.attesa = 1; } if (!v.paused && q < 0) v.pause(); return true; }
+    if (v.error) return true;
+    const aspetta = () => performance.now() - (this.fermo ||= performance.now()) > 4000;
+    if (this.salta && q > .3 && !Suono.pronti[file]) return aspetta();
+    if (this.salta && v.readyState >= 1) { if (Math.abs(v.currentTime - q) > .08) v.currentTime = q; this.salta = false; }
+    if (v.paused && !v.ended) Suono.suona(v);
+    if (v.readyState < 3 || this.salta) return aspetta();
+    this.fermo = 0; const d = v.currentTime - q; if (!v.paused && Math.abs(d) > .15 && Math.abs(d) < 1.5) this.t += d; else if (Math.abs(d) >= 1.5) this.salta = true;
+    return true;
   }
   quale() { let i = 0; this.cop.inizi.forEach((t, k) => { if (this.t >= t - 1e-6) i = k; }); return i; }
   passo(i) { this.t = this.cop.inizi[Math.max(0, Math.min(this.li.length - 1, i))]; this.parti(); }
-  parti() { if (this.t >= this.fine - .01) this.t = 0; this.visto = true; if (!this.va) { this.va = true; this.ora = performance.now(); this.ult = 0; requestAnimationFrame(n => this.giro(n)); } this.segna(); }
-  ferma() { if (!this.va) return; this.va = false; this.segna(); }
-  giro(n) { if (!this.va) return; if (n - this.ult > 40) { this.t = Math.min(this.fine, this.t + Math.min(.2, Math.max(0, n - this.ora) / 1000)); this.ora = this.ult = n; this.quadro(); if (this.t >= this.fine) return this.ferma(); } requestAnimationFrame(k => this.giro(k)); }
+  parti() { if (this.t >= this.fine - .01) this.t = 0; this.visto = true; this.salta = true; this.fermo = 0; if (Lettore.ora && Lettore.ora !== this) Lettore.ora.ferma(); Lettore.ora = this; Suono.suona(Suono.musica); this.audio(); if (Suono.voce.paused) Suono.suona(Suono.voce); if (!this.va) { this.va = true; this.ora = performance.now(); this.ult = 0; requestAnimationFrame(n => this.giro(n)); } this.segna(); }
+  ferma() { if (!this.va) return; this.va = false; Suono.zitto(); this.segna(); }
+  giro(n) { if (!this.va) return; if (n - this.ult > 40) { if (this.audio()) this.t = Math.min(this.fine, this.t + Math.min(.2, Math.max(0, n - this.ora) / 1000)); this.ora = this.ult = n; this.quadro(); if (this.t >= this.fine) return this.ferma(); } requestAnimationFrame(k => this.giro(k)); }
   segna() {
     const i = this.quale(), fin = this.t >= this.fine - .01; this.bp.textContent = this.va ? 'Pausa' : fin ? 'Rivedi' : 'Avvia'; this.copertina.hidden = this.visto;
     if (i !== this.ip || this.visto !== this.iv) { this.ip = i; this.iv = this.visto; this.li.forEach((l, k) => { const q = this.visto && k === i; l.classList.toggle('ora', q); q ? l.setAttribute('aria-current', 'step') : l.removeAttribute('aria-current'); }); this.dida.textContent = this.li[i].querySelector('button').textContent; }
@@ -139,5 +175,5 @@ class Lettore {
   // per il PDF: un fotogramma per passo
   fotogrammi() { const {width: w, height: h} = this.cv; this.cv.width = 1000; this.cv.height = 625; this.f.pat = {}; const r = this.cop.foto.map(t => { this.disegna(t); return this.cv.toDataURL('image/jpeg', .82); }); this.cv.width = w; this.cv.height = h; this.f.pat = {}; if (w) this.quadro(); return r; }
 }
-return {C, Foglio, Lettore};
+return {C, Foglio, Lettore, Suono};
 })();
