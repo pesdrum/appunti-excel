@@ -107,7 +107,7 @@ class Copione {
 
 // Un solo altoparlante per la pagina: voce e musica. Riusare gli stessi due elementi serve a iPhone e iPad.
 const Suono = {
-  voce: new Audio(), musica: new Audio(), file: '', attivo: {voce: true, musica: true},
+  tipo: typeof TEMPI === 'undefined' ? '' : Object.keys(TEMPI)[0], voce: new Audio(), musica: new Audio(), file: '', attivo: {voce: true, musica: true},
   prepara() { try { Object.assign(this.attivo, JSON.parse(localStorage.getItem('appunti-audio') || '{}')); } catch {} this.musica.preload = this.voce.preload = 'none'; this.musica.loop = true; this.musica.src = 'audio/sottofondo.mp3'; this.applica(); },
   applica() { this.voce.muted = !this.attivo.voce; this.musica.muted = !this.attivo.musica; document.querySelectorAll('.anim [data-suono]').forEach(b => b.setAttribute('aria-pressed', this.attivo[b.dataset.suono])); },
   cambia(q) { this.attivo[q] = !this.attivo[q]; this.applica(); try { localStorage.setItem('appunti-audio', JSON.stringify(this.attivo)); } catch {} },
@@ -119,10 +119,9 @@ const Suono = {
 };
 
 class Lettore {
-  constructor(el, scena, voce) {
-    this.el = el; this.nome = el.dataset.scena; this.tempi = voce; this.cv = el.querySelector('canvas'); this.li = [...el.querySelectorAll('.copione li')]; this.g = this.cv.getContext('2d'); this.f = new Foglio(this.g); this.scena = scena;
-    if (voce && voce.length !== this.li.length) throw Error('Voce e passi non coincidono: ' + this.nome);
-    this.cop = new Copione(scena, this.f, this.li.map(l => l.textContent.length), voce); this.fine = this.cop.t; this.t = 0; this.va = false; this.visto = false;
+  constructor(el, scena) {
+    this.el = el; this.nome = el.dataset.scena; this.cv = el.querySelector('canvas'); this.li = [...el.querySelectorAll('.copione li')]; this.g = this.cv.getContext('2d'); this.f = new Foglio(this.g); this.scena = scena;
+    this.monta(); this.t = 0; this.va = false; this.visto = false;
     const q = s => el.querySelector(s); this.bp = q('.vai'); this.dida = q('.dida'); this.barra = q('.avanz'); this.copertina = q('.copertina');
     this.bp.onclick = this.copertina.onclick = () => this.va ? this.ferma() : this.parti();
     q('.prec').onclick = () => this.passo(this.quale() - (this.t - this.cop.inizi[this.quale()] > 1.5 ? 0 : 1)); q('.succ').onclick = () => this.passo(this.quale() + 1);
@@ -131,13 +130,30 @@ class Lettore {
     this.barra.oninput = () => { this.visto = true; this.t = this.barra.value / 1000 * this.fine; this.salta = true; this.quadro(); };
     new ResizeObserver(() => this.misura()).observe(this.cv); new IntersectionObserver(v => { if (!v[0].isIntersecting) this.ferma(); }).observe(this.cv);
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.ferma(); });
+    this.quadrante = q('.quadro'); this.bi = q('.intero'); this.bi.onclick = () => this.intero(!this.quadrante.classList.contains('pieno'));
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) this.intero(false); });
+    document.addEventListener('keydown', e => { if (!this.quadrante.classList.contains('pieno')) return; const k = e.key; if (k === 'Escape') this.intero(false); else if (k === 'ArrowRight' && e.target !== this.barra) q('.succ').click(); else if (k === 'ArrowLeft' && e.target !== this.barra) q('.prec').click(); else if (k === ' ') { e.preventDefault(); this.bp.click(); } });
     this.barra.value = 0; this.misura();
+  }
+  // Prepara tempi e copione per la voce scelta
+  monta() {
+    const voce = this.tempi = typeof TEMPI === 'undefined' ? null : TEMPI[Suono.tipo][this.nome];
+    if (voce && voce.length !== this.li.length) throw Error('Voce e passi non coincidono: ' + this.nome);
+    this.cop = new Copione(this.scena, this.f, this.li.map(l => l.textContent.length), voce); this.fine = this.cop.t;
+  }
+  // Schermo intero. Dove il browser non lo consente (iPhone) il riquadro riempie comunque la finestra.
+  intero(si) {
+    if (si === this.quadrante.classList.contains('pieno')) return;
+    this.quadrante.classList.toggle('pieno', si); document.body.classList.toggle('fermo', si); this.bi.textContent = si ? 'Esci' : 'Schermo intero';
+    if (si) this.bp.focus({preventScroll: true});
+    if (si) this.quadrante.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (!si) this.el.scrollIntoView({block: 'nearest'});
   }
   // Tiene insieme voce e disegno: mentre la voce parla, è lei a dare il tempo. Restituisce false se deve ancora caricarsi.
   audio() {
     if (!this.tempi) return true;
-    const i = this.quale(), v = Suono.voce, file = `audio/${this.nome}-${i + 1}.mp3`, q = this.t - this.cop.inizi[i] - ATTACCO;
-    Suono.carica(file); if (this.tempi[i + 1]) Suono.carica(`audio/${this.nome}-${i + 2}.mp3`);
+    const i = this.quale(), v = Suono.voce, file = `audio/${Suono.tipo}/${this.nome}-${i + 1}.mp3`, q = this.t - this.cop.inizi[i] - ATTACCO;
+    Suono.carica(file); if (this.tempi[i + 1]) Suono.carica(`audio/${Suono.tipo}/${this.nome}-${i + 2}.mp3`);
     const src = Suono.pronti[file] || file;
     if (Suono.file !== file || (this.salta && Suono.src !== src)) { v.pause(); v.src = src; Suono.file = file; Suono.src = src; this.salta = true; this.attesa = 0; }
     if (q < 0 || q >= this.tempi[i].d) { if (q < 0 && v.readyState < 2 && !this.attesa) { v.preload = 'auto'; v.load(); this.attesa = 1; } if (!v.paused && q < 0) v.pause(); return true; }
@@ -157,10 +173,10 @@ class Lettore {
   giro(n) { if (!this.va) return; if (n - this.ult > 40) { if (this.audio()) this.t = Math.min(this.fine, this.t + Math.min(.2, Math.max(0, n - this.ora) / 1000)); this.ora = this.ult = n; this.quadro(); if (this.t >= this.fine) return this.ferma(); } requestAnimationFrame(k => this.giro(k)); }
   segna() {
     const i = this.quale(), fin = this.t >= this.fine - .01; this.bp.textContent = this.va ? 'Pausa' : fin ? 'Rivedi' : 'Avvia'; this.copertina.hidden = this.visto;
-    if (i !== this.ip || this.visto !== this.iv) { this.ip = i; this.iv = this.visto; this.li.forEach((l, k) => { const q = this.visto && k === i; l.classList.toggle('ora', q); q ? l.setAttribute('aria-current', 'step') : l.removeAttribute('aria-current'); }); this.dida.textContent = this.li[i].querySelector('button').textContent; }
+    if (i !== this.ip || this.visto !== this.iv) { this.ip = i; this.iv = this.visto; this.li.forEach((l, k) => { const q = this.visto && k === i; l.classList.toggle('ora', q); q ? l.setAttribute('aria-current', 'step') : l.removeAttribute('aria-current'); }); const b = document.createElement('b'), d = document.createElement('span'); b.textContent = this.li[i].querySelector('button').textContent; d.textContent = this.li[i].querySelector('p').textContent; this.dida.replaceChildren(b, d); }
     this.barra.value = this.t / this.fine * 1000;
   }
-  misura() { const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w) return; const k = Math.min(2, devicePixelRatio || 1); this.cv.width = w * k; this.cv.height = h * k; this.f.pat = {}; this.quadro(); }
+  misura() { const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w) return; const k = Math.min(2, devicePixelRatio || 1, Math.max(1, 2560 / w)); this.cv.width = w * k; this.cv.height = h * k; this.f.pat = {}; this.quadro(); }
   quadro() { this.segna(); this.disegna(this.visto ? this.t : this.cop.foto[0]); }
   stato(t) { const s = copia(this.scena.base); for (const a of this.cop.az) { if (a.t > t) break; a.fn(s, a.d ? Math.min(1, (t - a.t) / a.d) : 1); } return s; }
   disegna(t, W = this.cv.width, H = this.cv.height) {

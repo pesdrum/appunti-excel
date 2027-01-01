@@ -184,7 +184,11 @@ scene['convalida-nome'] = {
 };
 
 const lettori = {};
-document.fonts.load('20px PatrickHand').catch(() => {}).then(() => { document.querySelectorAll('.anim').forEach(el => { lettori[el.dataset.scena] = new Matita.Lettore(el, scene[el.dataset.scena], typeof TEMPI === 'undefined' ? null : TEMPI[el.dataset.scena]); }); Matita.Suono.prepara(); window.animazioniPronte = true; });
+document.fonts.load('20px PatrickHand').catch(() => {}).then(() => { document.querySelectorAll('.anim').forEach(el => { lettori[el.dataset.scena] = new Matita.Lettore(el, scene[el.dataset.scena]); });
+  // Se ci sono più voci registrate, si può scegliere quale ascoltare
+  const tipi = typeof TEMPI === 'undefined' ? [] : Object.keys(TEMPI);
+  if (tipi.length > 1) document.querySelectorAll('.anim .suoni').forEach(s => tipi.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tipo'; b.dataset.tipo = t; b.textContent = {f: 'Femminile', m: 'Maschile'}[t] || t; b.setAttribute('aria-pressed', t === Matita.Suono.tipo); b.onclick = () => { Matita.Suono.tipo = t; for (const k in lettori) { const l = lettori[k], i = l.quale(), va = l.va; l.ferma(); l.monta(); l.t = l.visto ? l.cop.inizi[i] : 0; l.quadro(); if (va) l.parti(); } document.querySelectorAll('.tipo').forEach(x => x.setAttribute('aria-pressed', x.dataset.tipo === t)); }; s.append(b); }));
+  Matita.Suono.prepara(); window.animazioniPronte = true; });
 // Nella stampa l'animazione diventa una striscia di fotogrammi
 window.fotogrammi = () => { for (const k in lettori) { const el = lettori[k].el, o = el.querySelector('.striscia'); if (o.children.length) continue; lettori[k].fotogrammi().forEach((src, i) => { const fg = document.createElement('figure'), im = new Image(), c = document.createElement('figcaption'); im.src = src; im.alt = ''; const li = lettori[k].li[i]; c.innerHTML = `<b>${i + 1}. ${li.querySelector('button').innerHTML}</b> ${li.querySelector('p').innerHTML}`; fg.append(im, c); o.append(fg); }); } };
 addEventListener('beforeprint', window.fotogrammi);
