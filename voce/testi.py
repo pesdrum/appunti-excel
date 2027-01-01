@@ -23,6 +23,9 @@ TESTI = {
  ['Nella casella Origine scriviamo le voci, separate dal punto e virgola: pagato, in attesa, scaduto.', 'Poi confermiamo.'],
  ['Accanto alla cella compare una freccia: apriamo il menu.', 'E scegliamo la voce che ci serve.'],
  ['Che cosa succede se scriviamo una parola che non è nell’elenco, per esempio pagata?', 'Excel la rifiuta, e mostra un messaggio.', 'Con Riprova possiamo correggere. Con Annulla la cella torna com’era.'],
+ ['I messaggi si possono personalizzare. Selezioniamo di nuovo le celle, e riapriamo Convalida dati.', 'Nella scheda Messaggio di input scriviamo un suggerimento per chi compila: un titolo, e una breve istruzione.'],
+ ['Nella scheda Messaggio di errore, invece, decidiamo che cosa compare quando il valore non è valido.', 'Scriviamo un testo chiaro, che spieghi come rimediare.', 'Poi confermiamo.'],
+ ['Ecco il risultato: appena selezioniamo la cella, compare il nostro suggerimento.', 'E se il valore è sbagliato, Excel mostra il messaggio che abbiamo scritto noi!'],
 ],
 'convalida-nome': [
  ['Se le voci possono cambiare, conviene tenerle in un foglio a parte.', 'Apriamo il foglio Elenchi.', 'Selezioniamo le voci, senza l’intestazione.'],

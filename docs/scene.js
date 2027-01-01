@@ -71,10 +71,19 @@ function excel(f, s) {
   // menu a tendina della cella
   if (s.frec) { const q = casella(s, s.frec), b = [q[0] + q[2] + 2, q[1] + 6, 25, 26]; f.bianco(...b); f.tratti(...b, 'chiaro', {a: .6}); f.riq(...b, {uno: 1}); giu(f, b[0] + 12.5, b[1] + 13); P.frec = b;
     if (s.tendina) { const e = s.tendina, h = e.length * 30 + 6, t = [q[0], q[1] + q[3] + 2, q[2] + 27, h]; f.bianco(...t); e.forEach((v, i) => { const r = [t[0], t[1] + 3 + i * 30, t[2], 30]; if (s.voce === v) f.tratti(r[0] + 2, r[1], r[2] - 4, 30, 'cielo', {a: .7}); f.testo(v, r[0] + 10, r[1] + 16); P['voce:' + v] = r; }); f.riq(...t); P.tendina = t; } }
+  if (s.nota) { const q = casella(s, s.nota.c), w = Math.max(f.largo(s.nota.t, 19), f.largo(s.nota.x, 18)) + 24, t = [q[0] + 46, q[1] + q[3] + 9, w, 58]; f.tratti(t[0] + 5, t[1] + 5, w, 58, 'grigio', {a: .4}); f.bianco(...t); f.tratti(...t, 'giallo', {a: .42}); f.riq(...t, {uno: 1}); f.testo(s.nota.t, t[0] + 12, t[1] + 19, {s: 19, b: 1}); f.testo(s.nota.x, t[0] + 12, t[1] + 42, {s: 18}); P.nota = t; }
   if (s.menu) { const b = P['b:' + s.menu.da], n = s.menu.voci, t = [b[0], 150, 176, n.length * 27 + 8]; f.bianco(...t); n.forEach((v, i) => { const r = [t[0], 154 + i * 27, 176, 27]; if (s.menu.su === v) f.tratti(r[0] + 2, r[1], 172, 27, 'giallo', {a: .7}); f.testo(v, r[0] + 14, r[1] + 14, {s: 20}); P['menu:' + v] = r; }); f.riq(...t); P.menu = t; }
   if (s.fin) finestra(f, s, s.fin);
 }
 
+// Le schede Messaggio di input (1) e Messaggio di errore (2) della finestra Convalida dati
+function messaggi(f, d, x, y, w) {
+  const m = d.msg[d.sch], err = d.sch === 2, xt = err ? x + 176 : x + 18, lt = x + w - 18 - xt;
+  spunta(f, x + 20, y + 78, 'verde', .8); f.testo(err ? 'Mostra messaggio di errore' : 'Mostra messaggio di input', x + 42, y + 78, {s: 17});
+  if (err) { f.testo('Stile:', x + 18, y + 102, {s: 18}); campo(f, x + 18, y + 113, 142, 'Interruzione', {giu: 1}); const cx = x + 82, cy = y + 172; f.tratti(cx - 15, cy - 15, 30, 30, 'rosso', {a: .3}); f.giro(cx - 10, cy - 10, 20, 20, 1, 'rosso', 3.5); f.linea(cx - 7, cy - 7, cx + 7, cy + 7, {c: 'rosso', w: 4}); f.linea(cx + 7, cy - 7, cx - 7, cy + 7, {c: 'rosso', w: 4}); }
+  f.testo('Titolo:', xt, y + 102, {s: 18}); campo(f, xt, y + 113, lt, m[0], {on: d.on === 't', car: 1}); f.pos.titolo = [xt, y + 113, lt, 29];
+  f.testo(err ? 'Messaggio di errore:' : 'Messaggio di input:', xt, y + 154, {s: 18}); campo(f, xt, y + 165, lt, m[1], {on: d.on === 'm', car: 1}); f.pos.messaggio = [xt, y + 165, lt, 29];
+}
 function campo(f, x, y, w, t, o = {}) { f.bianco(x, y, w, 29); if (o.on) f.tratti(x, y, w, 29, 'giallo', {a: .38}); f.riq(x, y, w, 29, {uno: 1, c: o.on ? 'arancio' : 'grigio', w: o.on ? 3 : 2}); const l = f.testo(t, x + 9, y + 15, {s: 20}); if (o.on && o.car) f.linea(x + 11 + l, y + 5, x + 11 + l, y + 24, {uno: 1, j: .2}); if (o.giu) { f.linea(x + w - 26, y, x + w - 26, y + 29, {c: 'grigio', uno: 1}); giu(f, x + w - 13, y + 15); } }
 function bottone(f, n, x, y, w, c) { f.bianco(x, y, w, 30); f.tratti(x, y, w, 30, c || 'chiaro', {a: .6}); f.riq(x, y, w, 30, {uno: 1}); f.testo(n, x + w / 2, y + 16, {al: 'c', s: 19}); f.pos['ok:' + n] = [x, y, w, 30]; }
 function finestra(f, s, d) {
@@ -86,10 +95,12 @@ function finestra(f, s, d) {
     f.testo('Risultato formula =  ' + (d.v[2] && d.on !== 2 ? 'Superato' : ''), x + 16, y + 199, {s: 19}); bottone(f, 'OK', x + w - 184, y + h - 42, 76, 'giallo'); bottone(f, 'Annulla', x + w - 98, y + h - 42, 84);
   }
   if (d.tipo === 'convalida') {
-    ['Impostazioni', 'Messaggio di input', 'Messaggio di errore'].reduce((a, n, i) => { const l = f.largo(n, 17); f.testo(n, a, y + 47, {s: 17, b: !i}); if (!i) f.linea(a - 3, y + 59, a + l + 3, y + 59, {c: 'verde', w: 3.6}); return a + l + 20; }, x + 16);
-    f.linea(x + 8, y + 62, x + w - 8, y + 62, {c: 'chiaro', uno: 1}); f.testo('Consenti:', x + 18, y + 80, {s: 19}); campo(f, x + 18, y + 92, 208, d.consenti, {giu: 1, on: d.on === 'c'}); P.consenti = [x + 18, y + 92, 208, 29];
+    const qs = d.sch || 0;
+    ['Impostazioni', 'Messaggio di input', 'Messaggio di errore'].reduce((a, n, i) => { const l = f.largo(n, 17); f.testo(n, a, y + 47, {s: 17, b: i === qs}); P['sch:' + i] = [a - 4, y + 36, l + 8, 22]; if (i === qs) f.linea(a - 3, y + 59, a + l + 3, y + 59, {c: 'verde', w: 3.6}); return a + l + 20; }, x + 16);
+    f.linea(x + 8, y + 62, x + w - 8, y + 62, {c: 'chiaro', uno: 1});
+    if (qs) messaggi(f, d, x, y, w); else { f.testo('Consenti:', x + 18, y + 80, {s: 19}); campo(f, x + 18, y + 92, 208, d.consenti, {giu: 1, on: d.on === 'c'}); P.consenti = [x + 18, y + 92, 208, 29];
     spunta(f, x + 242, y + 86, 'verde', .8); f.testo('Ignora celle vuote', x + 262, y + 86, {s: 17});
-    if (d.consenti === 'Elenco') { spunta(f, x + 242, y + 112, 'verde', .8); f.testo('Elenco nella cella', x + 262, y + 112, {s: 17}); f.testo('Origine:', x + 18, y + 140, {s: 19}); campo(f, x + 18, y + 152, w - 36, d.origine, {on: d.on === 'o', car: 1}); P.origine = [x + 18, y + 152, w - 36, 29]; }
+    if (d.consenti === 'Elenco') { spunta(f, x + 242, y + 112, 'verde', .8); f.testo('Elenco nella cella', x + 262, y + 112, {s: 17}); f.testo('Origine:', x + 18, y + 140, {s: 19}); campo(f, x + 18, y + 152, w - 36, d.origine, {on: d.on === 'o', car: 1}); P.origine = [x + 18, y + 152, w - 36, 29]; } }
     bottone(f, 'Cancella tutto', x + 18, y + h - 42, 120); bottone(f, 'OK', x + w - 184, y + h - 42, 76, 'giallo'); bottone(f, 'Annulla', x + w - 98, y + h - 42, 84);
     if (d.lista) { const t = [x + 18, y + 122, 208, 5 * 26 + 6]; f.bianco(...t); ['Qualsiasi valore', 'Numero intero', 'Decimale', 'Elenco', 'Data'].forEach((v, i) => { const r = [t[0], t[1] + 3 + i * 26, 208, 26]; if (d.su === v) f.tratti(r[0] + 2, r[1], 204, 26, 'cielo', {a: .7}); f.testo(v, r[0] + 10, r[1] + 14, {s: 19}); P['tipo:' + v] = r; }); f.riq(...t); }
   }
@@ -157,6 +168,7 @@ const FC = [420, 196, 440, 252], VOCI = ['Pagato', 'In attesa', 'Scaduto'];
 const trascina = (k, col, da, a) => { k.clic(col + da, s => { s.sel = s.nome = col + da; s.barra = ''; }); const p0 = [...k.s.penna]; k.fa((s, p) => { s.penna = [p0[0], p0[1] + RIGA * (a - da) * p]; s.sel = `${col}${da}:${col}${da + Math.round((a - da) * p)}`; }, .9); return k; };
 const apri = (k, a = null, b = 1) => (a == null ? k : k.frase(a)).cerchia('scheda:Dati').clic('scheda:Dati', s => { s.scheda = 'Dati'; s.anelli = []; }).aspetta(.3).frase(b, b === 1 ? -1 : .2).cerchia('b:Convalida').scattaQui().clic('b:Convalida', s => { s.anelli = []; s.fin = {tipo: 'convalida', titolo: 'Convalida dati', r: FC, consenti: 'Qualsiasi valore', origine: ''}; });
 const elenco = (k, b = 1) => k.clic('consenti', s => { s.fin.lista = 1; s.fin.on = 'c'; }, .7, .93).frase(b, .4).va('tipo:Elenco', .8, .4).fa(s => { s.fin.su = 'Elenco'; }, .5).cerchia('tipo:Elenco').scattaQui().clic('tipo:Elenco', s => { s.anelli = []; s.fin.lista = 0; s.fin.consenti = 'Elenco'; s.fin.on = ''; }, .2, .4);
+const INP = {t: 'Stato del pagamento', x: 'Scegli una voce dal menu.'}, ERR = {t: 'Stato non valido', x: 'Usa solo le voci del menu.'};
 const DIA = [[270, 90, 640, 400], [405, 170, 470, 380]], NAS = [[200, 0, 620, 388], [310, 0, 400, 400]], CEL = [[20, 140, 560, 350], [20, 160, 430, 380]];
 scene['convalida-elenco'] = {
   base: base({file: 'Pagamenti', fogli: ['Pagamenti'], celle: {Pagamenti: clienti()}}), disegna: excel,
@@ -167,6 +179,9 @@ scene['convalida-elenco'] = {
     k => k.clic('origine', s => { s.fin.on = 'o'; }, .7, .7).va([730, 400, 0, 0], .3).scrivi('Pagato;In attesa;Scaduto', (s, t) => { s.fin.origine = t; }, 6).scattaQui().frase(1).clic('ok:OK', s => { s.fin = null; s.frec = 'B2'; s.sel = s.nome = 'B2'; }),
     k => k.cam(...CEL).clic('frec', s => { s.tendina = VOCI; }).frase(1).va('voce:In attesa', .7, .6).fa(s => { s.voce = 'In attesa'; }, .5).scattaQui().clic('voce:In attesa', s => { s.tendina = s.voce = null; s.celle.Pagamenti.B2 = R('In attesa'); s.barra = 'In attesa'; }, .1, .6),
     k => k.clic('B3', s => { s.sel = s.nome = s.frec = 'B3'; s.barra = ''; }).va([350, 330, 0, 0], .3).scrivi('pagata', (s, t) => { s.celle.Pagamenti.B3 = s.barra = t; }, 3).frase(1, 0).cam([180, 130, 660, 412], [270, 190, 440, 400], .7).fa(s => { s.fin = {tipo: 'avviso', titolo: 'Microsoft Excel', r: [290, 330, 400, 172], righe: ['Il valore non rispetta la', 'convalida dati di questa cella.']}; }, .4).va('fin', .6, .86, .7).aspetta(.6).scattaQui().frase(2).va('ok:Riprova', .6, .5, .8).frase(2, -1.9).clic('ok:Annulla', s => { s.fin = null; delete s.celle.Pagamenti.B3; s.barra = ''; }),
+    k => { trascina(k.cam(...CEL), 'B', 2, 4); k.fa(s => { s.frec = 'B2'; }).cam(...NAS).clic('b:Convalida', s => { s.fin = {tipo: 'convalida', titolo: 'Convalida dati', r: FC, consenti: 'Elenco', origine: 'Pagato;In attesa;Scaduto', msg: [0, ['', ''], ['', '']]}; }).cam(...DIA).frase(1, -.1).cerchia('sch:1').clic('sch:1', s => { s.anelli = []; s.fin.sch = 1; }).clic('titolo', s => { s.fin.on = 't'; }, .5, .8, .8).scrivi(INP.t, (s, t) => { s.fin.msg[1][0] = t; }, 13).clic('messaggio', s => { s.fin.on = 'm'; }, .5, .85, .8).scrivi(INP.x, (s, t) => { s.fin.msg[1][1] = t; }, 15).scattaQui(); },
+    k => k.cerchia('sch:2').clic('sch:2', s => { s.anelli = []; s.fin.sch = 2; s.fin.on = ''; }).aspetta(.8).clic('titolo', s => { s.fin.on = 't'; }, .6, .8, .8).scrivi(ERR.t, (s, t) => { s.fin.msg[2][0] = t; }, 9).frase(1).clic('messaggio', s => { s.fin.on = 'm'; }, .5, .9, .8).scrivi(ERR.x, (s, t) => { s.fin.msg[2][1] = t; }, 13).scattaQui().frase(2).clic('ok:OK', s => { s.fin = null; s.sel = s.nome = s.frec = 'B2'; s.barra = 'In attesa'; }),
+    k => k.cam(...CEL).frase(0, -1.4).clic('B3', s => { s.sel = s.nome = s.frec = 'B3'; s.barra = ''; s.nota = {c: 'B3', ...INP}; }).va('nota', .5, .8, 1.05).cerchia('nota').frase(1, .3).togli().va([440, 395, 0, 0], .3).scrivi('pagata', (s, t) => { s.celle.Pagamenti.B3 = s.barra = t; }, 7).cam([180, 130, 660, 412], [270, 190, 440, 400], .6).fa(s => { s.nota = null; s.fin = {tipo: 'avviso', titolo: ERR.t, r: [290, 330, 400, 172], righe: [ERR.x]}; }, .4).va('fin', .6, .86, .7).aspetta(.8).scattaQui(),
   ],
 };
 

@@ -56,7 +56,7 @@ if __name__ == '__main__':
             manca = [l for l in manca if meglio[l][0] < .955]
             if not manca: break
         for s in dict.fromkeys(l[0] for l in lavori):
-            j = J/f'{s}.json'; out = json.loads(j.read_text()) if j.exists() else [None]*len(TESTI[s])
+            j = J/f'{s}.json'; out = json.loads(j.read_text()) if j.exists() else [None]*len(TESTI[s]); out += [None]*(len(TESTI[s])-len(out))
             for (_, i), (_, x, e) in ((l, b) for l, b in meglio.items() if l[0] == s):
                 with tempfile.NamedTemporaryFile(suffix='.wav') as w:
                     sf.write(w.name, x, sr); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w.name, '-af', 'highpass=f=70,loudnorm=I=-17:TP=-2:LRA=9', '-ar', '44100', '-ac', '1', '-b:a', '72k', str(A/f'{s}-{i}.mp3')], check=True)
